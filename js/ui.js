@@ -6,20 +6,22 @@ let render=()=>{},tt,busy=false,upd=null;
 function toast(m,act,ms=act?6000:2600){clearTimeout(tt);$('toast').innerHTML=`<span style="padding:10px 0">${esc(m)}</span>${act?`<button>${act[0]}</button>`:''}`;$('toast').hidden=false;
   if(act)$('toast').querySelector('button').onclick=act[1];
   tt=setTimeout(()=>{$('toast').hidden=true;askUpdate()},ms)}
-const undo=old=>['되돌리기',async()=>{const ok=await change(()=>{S=JSON.parse(old)});render();toast(ok?'되돌렸습니다':FAIL)}];
+const undo=old=>['되돌리기',async()=>{const ok=await change(()=>{S=JSON.parse(old)});render();toast(ok?'되돌렸습니다':FAIL);if(ok)Backup.auto()}];
 const FAIL='저장하지 못했습니다. 폰의 저장 공간을 확인해 주세요';
 // 데이터를 바꾸고 저장. to가 있으면 그 화면으로 이동한 뒤 메시지를 보여준다. 저장 중에 두 번 눌러도 한 번만 처리한다
 async function commit(m,fn,to,photos){if(busy)return;busy=true;const old=await change(fn,photos);
   if(old&&to){try{sessionStorage.setItem('mycar-msg',JSON.stringify([m,old]))}catch{}location.href=to;return}
-  busy=false;render();if(old)toast(m,undo(old));else toast(FAIL)}
+  busy=false;render();if(old){toast(m,undo(old));Backup.auto()}else toast(FAIL)}
 function show(fn){render=fn;fn();try{const x=JSON.parse(sessionStorage.getItem('mycar-msg'));sessionStorage.removeItem('mycar-msg');if(x)toast(x[0],undo(x[1]));else sweep().catch(()=>{})}catch{}}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 // 앱을 다시 앞으로 가져오면 오늘 날짜와 저장된 기록으로 다시 그린다. 입력 중에는 건드리지 않는다
-addEventListener('visibilitychange',async()=>{if(document.hidden||!document.body.dataset.tab||document.activeElement?.matches('input,select'))return;try{S=await load()||S;render()}catch{}});
+const refresh=async()=>{if(!document.body.dataset.tab||document.activeElement?.matches('input,select'))return;try{S=await load()||S;render()}catch{}};
+addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();Backup.auto()}});
+addEventListener('online',()=>Backup.auto(true));
 
 // 저장된 기록을 읽은 뒤 화면별 코드를 실행
 {const src=document.currentScript.dataset.page;
-ready.then(()=>{const s=document.createElement('script');s.src=src;document.body.append(s);navigator.storage?.persist?.().catch(()=>{})},
+ready.then(Backup.init).then(()=>{const s=document.createElement('script');s.src=src;document.body.append(s);navigator.storage?.persist?.().catch(()=>{});Backup.auto()},
   ()=>{document.querySelector('main').innerHTML='<div class="pad"><h1>기록을 열지 못했습니다</h1><p class="sub" style="margin-top:8px">저장된 기록은 그대로 있습니다. 앱을 완전히 닫았다가 다시 열어 주세요.</p></div>'})}
 
 // 오프라인 실행과 새 버전 안내. 안내는 메뉴 화면에서만 하고, 버튼을 눌러야 바뀐다

@@ -68,6 +68,24 @@ test('변경 표시: 지운 기록은 deleted에 남김',()=>eq(Dt.stamp(data([r
 test('변경 표시: 삭제를 되돌리면 deleted에서 빠지고 새 변경이 됨',()=>{const S=Dt.stamp(data([],[{id:'a',at:T0}]),data([rec('a',1,T0)]),T1);eq([S.deleted,S.recs[0].updatedAt],[[],T1])});
 test('변경 표시: 추가를 되돌리면 deleted에 남김',()=>eq(Dt.stamp(data([rec('a',1,T0)],[{id:'z',at:T0}]),data([]),T1).deleted,[{id:'z',at:T0},{id:'a',at:T1}]));
 
+// 백업 충돌 합치기
+const T2='2026-01-03T00:00:00.000Z',full=(recs,x={})=>({v:4,demo:false,car:{name:'a',plate:'',spec:'',odo:0},days:14,akm:500,setAt:'',parts:[],events:[],recs,deleted:[],...x});
+const won=S=>S.recs.map(r=>r.id+r.won);
+test('합치기: 양쪽에만 있는 기록을 모두 남김',()=>eq(won(Dt.merge(full([rec('a',1,T0)]),full([rec('b',2,T0)]))),['a1','b2']));
+test('합치기: 같은 기록은 나중에 고친 쪽',()=>{const A=full([rec('a',1,T1)]),B=full([rec('a',2,T0)]);eq([won(Dt.merge(A,B)),won(Dt.merge(B,A))],[['a1'],['a1']])});
+test('합치기: 고친 뒤 지웠으면 삭제, 지운 뒤 고쳤으면 유지',()=>{
+  const D=full([],{deleted:[{id:'a',at:T1}]});
+  for(const m of[Dt.merge(D,full([rec('a',1,T0)])),Dt.merge(full([rec('a',1,T0)]),D)])eq([won(m),m.deleted],[[],[{id:'a',at:T1}]]);
+  for(const m of[Dt.merge(D,full([rec('a',1,T2)])),Dt.merge(full([rec('a',1,T2)]),D)])eq([won(m),m.deleted],[['a1'],[]])});
+test('합치기: 지운 소모품이 새로 설치한 앱의 기본 목록 때문에 되살아나지 않음',()=>eq(Dt.merge(full([],{parts:[OIL,PAD]}),full([],{parts:[OIL],deleted:[{id:'pad',at:T0}]})).parts.map(p=>p.id),['oil']));
+test('합치기: 차 정보는 나중에 고친 쪽',()=>{const A=full([],{setAt:T0,car:{name:'옛'}}),B=full([],{setAt:T1,car:{name:'새'},days:7});eq([Dt.merge(A,B).car.name,Dt.merge(B,A).days],['새',7])});
+test('합치기: 순서만 다르면 같은 내용, 다시 합쳐도 그대로',()=>{const A=full([rec('a',1,T0),rec('b',1,T1)]),B=full([rec('b',1,T1),rec('a',1,T0)]);eq([Dt.same(A,B),Dt.same(Dt.merge(A,B),A),Dt.same(A,full([rec('a',2,T0)]))],[true,true,false])});
+test('변경 표시: 차 정보를 바꾸면 setAt',()=>eq([Dt.stamp(full([]),full([],{days:7}),T1).setAt,Dt.stamp(full([]),full([]),T1).setAt],[T1,'']));
+const throws=o=>{try{Dt.clean(o)}catch{return true}return false};
+test('읽은 파일 확인: 다른 형식은 거절',()=>eq([null,{},{v:3},full([{id:'a',t:'etc',date:'x'}]),full([{id:'a',t:'<b>',date:'2026-01-01'}]),full([{t:'etc',date:'2026-01-01'}]),full([],{v:5})].map(throws),Array(7).fill(true)));
+test('읽은 파일 확인: 정상 데이터는 그대로, 값 종류는 맞춤',()=>{const A=full([rec('a',1,T0)],{parts:[{...OIL}],events:[{id:'e',name:'보험',date:'2026-01-01',repeat:12}]});eq(Dt.same(Dt.clean(A),A),true);const c=Dt.clean(full([{...rec('a','5'),photoId:'../x'}],{parts:[{id:'p',name:'x',km:'<b>',mo:1,act:'<img>'}]}));eq([c.recs[0].won,c.recs[0].photoId,c.parts[0].km,c.parts[0].act],[5,undefined,0,'교환'])});
+test('CSV: 쉼표·따옴표·수식 처리',()=>eq(Dt.csv([{...rec('a',1000),memo:'=1+1, "x"'}],{etc:'지출'},()=>'세차').split('\r\n')[1],`2026-01-01,지출,세차,,1000,,,,,,"'=1+1, ""x"""`));
+
 const bad=out.filter(r=>!r.ok);
 for(const r of out)console.log((r.ok?'통과  ':'실패  ')+r.name+(r.ok?'':': '+r.why));
 console.log(`${out.length}개 중 ${out.length-bad.length}개 통과`);
