@@ -10,7 +10,7 @@ const undo=old=>['되돌리기',async()=>{const ok=await change(()=>{S=JSON.pars
 const FAIL='저장하지 못했습니다. 폰의 저장 공간을 확인해 주세요';
 // 데이터를 바꾸고 저장. to가 있으면 그 화면으로 이동한 뒤 메시지를 보여준다. 저장 중에 두 번 눌러도 한 번만 처리한다
 async function commit(m,fn,to,photos){if(busy)return;busy=true;const old=await change(fn,photos);
-  if(old&&to){try{sessionStorage.setItem('mycar-msg',JSON.stringify([m,old]))}catch{}location.href=to;return}
+  if(old&&to){try{sessionStorage.setItem('mycar-msg',JSON.stringify([m,old]))}catch{}go(to);return}
   busy=false;render();if(old){toast(m,undo(old));Backup.auto()}else toast(FAIL)}
 function show(fn){render=fn;fn();try{const x=JSON.parse(sessionStorage.getItem('mycar-msg'));sessionStorage.removeItem('mycar-msg');if(x)toast(x[0],undo(x[1]));else sweep().catch(()=>{})}catch{}}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -18,6 +18,18 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 const refresh=async()=>{if(!document.body.dataset.tab||document.activeElement?.matches('input,select'))return;try{S=await load()||S;render()}catch{}};
 addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();Backup.auto()}});
 addEventListener('online',()=>Backup.auto(true));
+
+// 화면 이동. 메뉴를 오가도 방문 기록이 쌓이지 않게, 이미 지나온 화면이면 그리로 돌아가고 아니면 지금 화면과 바꾼다.
+// 그래야 홈이 맨 앞에 남아 뒤로가기로 앱이 종료된다
+const page=u=>new URL(u,location.href).pathname.replace(/\/$/,'/index.html'),atHome=page('')===page('index.html');
+function go(to){
+  if(!window.navigation||atHome){location.href=to;return}
+  const i=navigation.currentEntry.index,e=to.includes('#')?null:navigation.entries().slice(0,i).findLast(x=>page(x.url)===page(to));
+  if(e)history.go(e.index-i);else location.replace(to)}
+addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||atHome||!TABS.some(t=>page(t[2]+'.html')===page(a.href)))return;e.preventDefault();go(a.href)});
+// 설치한 앱의 홈에서는 뒤로가기를 두 번 눌러야 종료한다. 2초가 지나면 다시 처음부터 센다
+function guard(){if(navigation.canGoBack)return;new CloseWatcher().onclose=()=>{toast('한 번 더 누르면 종료됩니다',null,2000);setTimeout(guard,2000)}}
+if(atHome&&window.CloseWatcher&&window.navigation&&matchMedia('(display-mode: standalone)').matches)guard();
 
 // 저장된 기록을 읽은 뒤 화면별 코드를 실행
 {const src=document.currentScript.dataset.page;
