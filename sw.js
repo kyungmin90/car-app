@@ -1,5 +1,5 @@
 // 오프라인 실행. 앱 파일을 하나라도 바꿔서 배포할 때는 아래 버전을 꼭 올린다. 올리지 않으면 폰에 새 파일이 가지 않는다
-const VERSION='5';
+const VERSION='6';
 // 같은 주소를 쓰는 다른 Pages 사이트의 캐시를 건드리지 않게 이름을 구분한다
 const PRE='mycar-app-',CACHE=PRE+VERSION;
 const FILES=['index.html','log.html','parts.html','stats.html','settings.html','fuel.html','fix.html','expense.html','odo.html','part.html','event.html',

@@ -2,7 +2,7 @@
 name: 알림
 on:
   schedule:
-    - cron: '47 7 * * *'
+    - cron: '47 8 * * *'
       timezone: Asia/Seoul
   push:
     paths: [push-test.json]

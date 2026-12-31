@@ -34,7 +34,7 @@ $('b-off').onclick=async()=>{await Backup.disconnect();editing=false;openForm();
 
 // 푸시 알림
 function drawPush(){const p=Push.state,on=p&&!p.lost;
-  $('n-info').textContent=on?'알림이 켜져 있습니다. 매일 오전 8시쯤 확인해서 보낼 것이 있으면 알려드립니다.':p?'알림이 끊겼습니다. 다시 켜 주세요.':'알림을 켜면 앱이 닫혀 있어도 교체 시기와 일정을 알려드립니다.';
+  $('n-info').textContent=on?'알림이 켜져 있습니다. 매일 오전 9시쯤 확인해서 보낼 것이 있으면 알려드립니다.':p?'알림이 끊겼습니다. 다시 켜 주세요.':'알림을 켜면 앱이 닫혀 있어도 교체 시기와 일정을 알려드립니다.';
   $('n-on').hidden=!!on;$('n-test').hidden=!on;$('n-off').hidden=!on}
 Push.watch=drawPush;drawPush();
 for(const[id,fn,done]of[['n-on',Push.enable,'알림을 켰습니다'],['n-test',Push.test,'테스트를 요청했습니다. 앱을 닫고 1~2분 기다려 주세요'],['n-off',Push.disable,'알림을 껐습니다']])$(id).onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('n-warn').hidden=true;
