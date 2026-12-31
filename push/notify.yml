@@ -1,0 +1,49 @@
+# car-data 저장소의 .github/workflows/notify.yml 에 넣는 파일
+name: 알림
+on:
+  schedule:
+    - cron: '47 7 * * *'
+      timezone: Asia/Seoul
+  push:
+    paths: [push-test.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+# 한 번에 하나씩 실행해야 같은 알림이 두 번 가지 않는다
+concurrency:
+  group: notify
+  queue: max
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Seoul
+    steps:
+      # 기다리는 동안 바뀐 sent.json을 읽도록 실행을 시작한 커밋이 아니라 브랜치의 최신 상태를 받는다
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          path: data
+      - uses: actions/checkout@v7
+        with:
+          repository: kyungmin90/car-app
+          path: app
+          persist-credentials: false
+      - run: npm install --prefix app/push --no-save --ignore-scripts --no-audit --no-fund web-push@4.0.0
+      - run: node app/push/send.js
+        env:
+          DATA_DIR: ${{ github.workspace }}/data
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      # 일부가 실패해도 보낸 것은 기록한다
+      - if: always()
+        working-directory: data
+        run: |
+          [ -f sent.json ] || exit 0
+          git add sent.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm '보낸 알림 기록'
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 3)); done
+          exit 1

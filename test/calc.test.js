@@ -2,8 +2,10 @@
 (()=>{
 const C=typeof module!=='undefined'&&typeof require!=='undefined'?require('../js/calc.js'):Calc;
 const Dt=typeof module!=='undefined'&&typeof require!=='undefined'?require('../js/data.js'):Data;
-const out=[];
+const Nt=typeof module!=='undefined'&&typeof require!=='undefined'?require('../js/notify.js'):Notify;
+const out=[],wait=[];
 const test=(name,fn)=>{try{fn();out.push({name,ok:true})}catch(e){out.push({name,ok:false,why:e.message})}};
+const later=(name,fn)=>wait.push(fn().then(()=>out.push({name,ok:true}),e=>out.push({name,ok:false,why:e.message})));
 const eq=(got,want)=>{const a=JSON.stringify(got),b=JSON.stringify(want);if(a!==b)throw Error(`결과 ${a}, 기대 ${b}`)};
 const near=(got,want)=>{if(!(Math.abs(got-want)<1e-9))throw Error(`결과 ${got}, 기대 ${want}`)};
 
@@ -86,9 +88,34 @@ test('읽은 파일 확인: 다른 형식은 거절',()=>eq([null,{},{v:3},full(
 test('읽은 파일 확인: 정상 데이터는 그대로, 값 종류는 맞춤',()=>{const A=full([rec('a',1,T0)],{parts:[{...OIL}],events:[{id:'e',name:'보험',date:'2026-01-01',repeat:12}]});eq(Dt.same(Dt.clean(A),A),true);const c=Dt.clean(full([{...rec('a','5'),photoId:'../x'}],{parts:[{id:'p',name:'x',km:'<b>',mo:1,act:'<img>'}]}));eq([c.recs[0].won,c.recs[0].photoId,c.parts[0].km,c.parts[0].act],[5,undefined,0,'교환'])});
 test('CSV: 쉼표·따옴표·수식 처리',()=>eq(Dt.csv([{...rec('a',1000),memo:'=1+1, "x"'}],{etc:'지출'},()=>'세차').split('\r\n')[1],`2026-01-01,지출,세차,,1000,,,,,,"'=1+1, ""x"""`));
 
+// 알림
+const keys=(S,today,sent={},x={})=>Nt.list(S,{today,sent,...x}).map(k=>k.key),mark=ks=>Object.fromEntries(ks.map(k=>[k,'x']));
+const EV=full([],{events:[{id:'e',name:'보험',date:'2026-06-20',repeat:12}]});
+test('알림: 일정은 기간 안에 들면 1회, 당일 1회',()=>{
+  eq([keys(EV,'2026-06-05'),keys(EV,'2026-06-06'),keys(EV,'2026-06-20')],[[],['event:e:2026-06-20:soon'],['event:e:2026-06-20:now']]);
+  eq([keys(EV,'2026-06-10',mark(['event:e:2026-06-20:soon'])),keys(EV,'2026-06-20',mark(['event:e:2026-06-20:soon','event:e:2026-06-20:now']))],[[],[]])});
+test('알림: 실행이 빠져도 다음에 보내고, 당일을 보낸 뒤에는 미리 알림을 보내지 않음',()=>{eq([keys(EV,'2026-06-09'),keys(EV,'2026-06-22')],[['event:e:2026-06-20:soon'],['event:e:2026-06-20:now']]);eq(keys(EV,'2026-06-10',mark(['event:e:2026-06-20:now'])),[])});
+test('알림: 다음 날짜로 넘기면 다시 알림',()=>eq(keys({...EV,events:[{id:'e',name:'보험',date:'2027-06-20',repeat:12}]},'2027-06-10',mark(['event:e:2026-06-20:soon'])),['event:e:2027-06-20:soon']));
+const PT=recs=>full(recs,{parts:[ROT,OIL,BATT]});
+test('알림: 소모품은 예상일이 가깝거나 남은 거리가 적을 때, 시기가 됐을 때',()=>{
+  const far=PT([...DRIVE]),day=i=>C.plus('2026-04-11',i),odoOff=mark(Array.from({length:20},(_,i)=>`odo:2026-04-11:${i}`)),f=(S,t)=>keys(S,t,odoOff);
+  eq([f(far,day(285)),f(far,day(286)),f(far,day(300))],[[],['part:rot:m2026-01-01:soon'],['part:rot:m2026-01-01:now']]);
+  eq([keys(PT([fix('2026-01-01',50000,'rot'),km('2026-01-03',61500)]),'2026-01-03'),keys(PT([fix('2026-01-01',50000,'rot'),km('2026-01-03',62000)]),'2026-01-03')],[['part:rot:m2026-01-01:soon'],['part:rot:m2026-01-01:now']])});
+test('알림: 교체하면 새 기록 기준으로 다시 알림',()=>eq(keys(PT([fix('2026-01-01',50000,'rot'),fix('2026-06-01',62000,'rot'),km('2026-06-03',73900)]),'2026-06-03',mark(['part:rot:m2026-01-01:soon','part:rot:m2026-01-01:now'])),['part:rot:m2026-06-01:soon']));
+test('알림: 이력이 없거나 주기가 없는 소모품은 보내지 않음',()=>eq(keys(PT([fix('2020-01-01',10,'batt'),km('2026-01-01',90000)]),'2026-01-02'),[]));
+test('알림: 주행거리 입력 요청은 30일을 넘긴 뒤 30일마다',()=>{const S=full([km('2026-01-01',1000)]),d=i=>C.plus('2026-01-01',i);eq([keys(S,d(30)),keys(S,d(31)),keys(S,d(60)),keys(S,d(61)),keys(full([]),d(99))],[[],['odo:2026-01-01:1'],['odo:2026-01-01:1'],['odo:2026-01-01:2'],[]])});
+test('알림: 토큰 만료 14일 전 1회',()=>{const x={expires:'2026-03-15'};eq([keys(full([]),'2026-02-28',{},x),keys(full([]),'2026-03-01',{},x),keys(full([]),'2026-03-02',mark(['token:2026-03-15']),x)],[[],['token:2026-03-15'],[]])});
+const job=(x={})=>({S:EV,push:{subs:{a:{endpoint:'A'}}},log:{},today:'2026-06-10',at:'T',daily:true,...x}),sender=code=>{const got=[];return[got,async(s,m)=>(got.push(s.endpoint+' '+m.tag),typeof code==='function'?code(s):code)]};
+later('발송: 두 번 실행해도 한 번만 보냄',async()=>{const[got,send]=sender(201),j=job();await Nt.deliver(j,send);await Nt.deliver(j,send);eq([got,j.log.sent],[['A event:e:2026-06-20:soon'],{'event:e:2026-06-20:soon':'T'}])});
+later('발송: 실패하면 기록하지 않고 다음에 다시 보냄',async()=>{const[g1,bad]=sender(500),[g2,good]=sender(201),j=job();eq((await Nt.deliver(j,bad)).errors,1);eq(j.log.sent,{});await Nt.deliver(j,good);eq(g2.length,1)});
+later('발송: 만료된 구독은 기록하고 건너뜀. 다시 켜면 보냄',async()=>{const[got,send]=sender(410),j=job();await Nt.deliver(j,send);await Nt.deliver(j,send);eq([got.length,j.log.gone,j.log.sent],[1,{a:'A'},{}]);j.push.subs.a={endpoint:'A2'};const[g2,ok]=sender(201);await Nt.deliver(j,ok);eq(g2,['A2 event:e:2026-06-20:soon'])});
+later('발송: 테스트는 요청한 기기에만 1회, 매일 알림과 섞이지 않음',async()=>{const[got,send]=sender(201),j=job({daily:false,test:{id:'t1',device:'b'},push:{subs:{a:{endpoint:'A'},b:{endpoint:'B'}}}});await Nt.deliver(j,send);await Nt.deliver(j,send);eq(got,['B test:t1'])});
+
+Promise.all(wait).then(()=>{
 const bad=out.filter(r=>!r.ok);
 for(const r of out)console.log((r.ok?'통과  ':'실패  ')+r.name+(r.ok?'':': '+r.why));
 console.log(`${out.length}개 중 ${out.length-bad.length}개 통과`);
 if(typeof document!=='undefined'){document.getElementById('out').textContent=out.map(r=>(r.ok?'통과  ':'실패  ')+r.name+(r.ok?'':': '+r.why)).join('\n')+`\n\n${out.length}개 중 ${out.length-bad.length}개 통과`}
 else if(bad.length)process.exitCode=1;
+});
 })();

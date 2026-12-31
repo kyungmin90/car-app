@@ -21,7 +21,7 @@ addEventListener('online',()=>Backup.auto(true));
 
 // 저장된 기록을 읽은 뒤 화면별 코드를 실행
 {const src=document.currentScript.dataset.page;
-ready.then(Backup.init).then(()=>{const s=document.createElement('script');s.src=src;document.body.append(s);navigator.storage?.persist?.().catch(()=>{});Backup.auto()},
+ready.then(Backup.init).then(Push.init).then(()=>{const s=document.createElement('script');s.src=src;document.body.append(s);navigator.storage?.persist?.().catch(()=>{});Backup.auto().then(Push.check)},
   ()=>{document.querySelector('main').innerHTML='<div class="pad"><h1>기록을 열지 못했습니다</h1><p class="sub" style="margin-top:8px">저장된 기록은 그대로 있습니다. 앱을 완전히 닫았다가 다시 열어 주세요.</p></div>'})}
 
 // 오프라인 실행과 새 버전 안내. 안내는 메뉴 화면에서만 하고, 버튼을 눌러야 바뀐다

@@ -60,10 +60,11 @@ function ecos(S){const f=S.recs.filter(r=>r.t==='fuel'&&r.km&&r.l).sort((a,b)=>a
 const sum=(S,m)=>S.recs.filter(r=>r.date.startsWith(m)).reduce((a,r)=>a+(r.won||0),0);
 
 // 가까운 순서로 정렬한 할 일 (소모품 + 날짜 일정)
-const stops=(S,t)=>[
-  ...dues(S,t).filter(d=>!d.unknown&&!free(d.p)).map(d=>({name:d.p.name+(d.p.act==='점검'?' 점검':''),sub:near(d),lab:left(d),days:d.days??9e9,hot:d.hot,to:'part.html?id='+encodeURIComponent(d.p.id)})),
-  ...S.events.map(e=>{const g=gap(t,e.date);return{name:e.name,sub:ymd(e.date),lab:left({days:g}),days:g,hot:g<=S.days,to:'event.html?id='+encodeURIComponent(e.id)}})
-].sort((x,y)=>x.days-y.days).slice(0,5);
+const tasks=(S,t)=>[
+  ...dues(S,t).filter(d=>!d.unknown&&!free(d.p)).map(d=>({id:d.p.id,d,name:d.p.name+(d.p.act==='점검'?' 점검':''),sub:near(d),lab:left(d),days:d.days??9e9,hot:d.hot,to:'part.html?id='+encodeURIComponent(d.p.id)})),
+  ...S.events.map(e=>{const g=gap(t,e.date);return{id:e.id,date:e.date,name:e.name,sub:ymd(e.date),lab:left({days:g}),days:g,hot:g<=S.days,to:'event.html?id='+encodeURIComponent(e.id)}})
+].sort((x,y)=>x.days-y.days);
+const stops=(S,t)=>tasks(S,t).slice(0,5);
 
-return{n,num,iso,D,plus,addM,gap,md,ymd,shift,sorted,odo,kmDate,perDay,due,free,cyc,first,dues,left,near,nextDate,ecos,sum,stops}})();
+return{n,num,iso,D,plus,addM,gap,md,ymd,shift,sorted,odo,kmDate,perDay,due,free,cyc,first,dues,left,near,nextDate,ecos,sum,tasks,stops}})();
 if(typeof module!=='undefined')module.exports=Calc;

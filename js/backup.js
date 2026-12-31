@@ -75,11 +75,19 @@ async function connect({repo,token,expires},ask){
   return lock(async()=>{await setMeta({repo:g.full_name,token,expires,error:'',kind:'',failAt:0,retry:true,...(again?{}:{up:[],lastAt:''})});return run()})}
 const disconnect=()=>lock(()=>tx('readwrite',kv=>{kv.delete('backup')}).then(()=>show(null)));
 
+// 저장소의 다른 JSON 파일 읽기와 고치기(js/push.js). fn이 null을 돌려주면 그대로 둔다
+const need=async()=>{const m=await meta();if(!m?.token)throw fail('input','먼저 GitHub 백업을 연결해 주세요');return m};
+const read=async path=>{const j=await call(await need(),'/contents/'+path,{none:true});if(!j)return null;try{return JSON.parse(unb64(j.content))}catch{return{}}};
+const edit=(path,fn,message)=>lock(async()=>{const m=await need();
+  for(let i=0;;i++)try{const j=await call(m,'/contents/'+path,{none:true});let o={};if(j)try{o=JSON.parse(unb64(j.content))}catch{}
+    const x=fn(o);if(x)await call(m,'/contents/'+path,{body:{message,content:b64(new TextEncoder().encode(JSON.stringify(x,null,1))),...(j?{sha:j.sha}:{})}});return}
+  catch(e){if(e.kind!=='conflict'||i>2)throw e;await new Promise(r=>setTimeout(r,300*(i+1)))}});
+
 // 홈에 보여줄 안내: 토큰 문제로 멈췄거나 만료 14일 전
 function notice(t){
   if(!info)return null;
-  if(info.kind==='auth')return{name:'백업이 멈췄습니다',sub:info.error,lab:'확인'};
+  if(info.kind==='auth')return{name:'백업이 멈췄습니다',sub:info.error,lab:'확인',to:'settings.html#backup'};
   const g=info.expires?gap(t,info.expires):99;
-  return g<=14?{name:'백업 토큰 만료',sub:ymd(info.expires)+', 새 토큰을 입력해 주세요',lab:left({days:g})}:null}
+  return g<=14?{name:'백업 토큰 만료',sub:ymd(info.expires)+', 새 토큰을 입력해 주세요',lab:left({days:g}),to:'settings.html#backup'}:null}
 
-return{init:async()=>{await show(await meta())},auto,now:()=>lock(run),connect,disconnect,notice,get info(){return info},set watch(f){watch=f}}})();
+return{init:async()=>{await show(await meta())},auto,now:()=>lock(run),connect,disconnect,read,edit,notice,get info(){return info},set watch(f){watch=f}}})();

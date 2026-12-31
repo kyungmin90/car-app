@@ -26,11 +26,20 @@ openForm();
 $('b-token').onclick=()=>{editing=true;openForm();drawBackup()};$('b-cancel').onclick=()=>{editing=false;drawBackup()};
 $('b-form').addEventListener('submit',async e=>{e.preventDefault();const go=$('b-go');if(go.disabled)return;go.disabled=true;go.textContent='확인하는 중';$('b-warn').hidden=true;
   try{const r=await Backup.connect({repo:$('b-repo').value,token:$('b-key').value,expires:$('b-exp').value},o=>ask('백업',o));
-    if(r!==null){editing=false;$('b-key').value='';toast(r?'연결하고 백업을 마쳤습니다':'연결했지만 백업하지 못했습니다')}}
+    if(r!==null){editing=false;$('b-key').value='';Push.check();toast(r?'연결하고 백업을 마쳤습니다':'연결했지만 백업하지 못했습니다')}}
   catch(e){$('b-warn').textContent=e.kind?e.message:FAIL;$('b-warn').hidden=false}
   go.disabled=false;go.textContent='연결 확인';drawBackup()});
 $('b-now').onclick=async()=>toast(await Backup.now()?'백업했습니다':'백업하지 못했습니다');
 $('b-off').onclick=async()=>{await Backup.disconnect();editing=false;openForm();toast('연결을 끊었습니다. 기록은 폰과 GitHub에 그대로 있습니다')};
+
+// 푸시 알림
+function drawPush(){const p=Push.state,on=p&&!p.lost;
+  $('n-info').textContent=on?'알림이 켜져 있습니다. 매일 오전 8시쯤 확인해서 보낼 것이 있으면 알려드립니다.':p?'알림이 끊겼습니다. 다시 켜 주세요.':'알림을 켜면 앱이 닫혀 있어도 교체 시기와 일정을 알려드립니다.';
+  $('n-on').hidden=!!on;$('n-test').hidden=!on;$('n-off').hidden=!on}
+Push.watch=drawPush;drawPush();
+for(const[id,fn,done]of[['n-on',Push.enable,'알림을 켰습니다'],['n-test',Push.test,'테스트를 요청했습니다. 앱을 닫고 1~2분 기다려 주세요'],['n-off',Push.disable,'알림을 껐습니다']])$(id).onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('n-warn').hidden=true;
+  try{await fn();toast(done)}catch(e){$('n-warn').textContent=e.kind?e.message.replace('다시 올립니다','다시 눌러 주세요'):FAIL;$('n-warn').hidden=false}
+  b.disabled=false};
 
 // 파일로 내보내기와 가져오기
 const down=(name,type,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
