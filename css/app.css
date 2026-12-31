@@ -20,7 +20,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .hero h1{font-size:22px}.hero .sub{color:#c5c8cd}
 .kmbtn{flex:none;border:1px solid #ffffff73;border-radius:22px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:15px;color:#fff}
 .car{display:block;width:100%;max-width:440px;height:auto;margin:10px auto 0}
-.odo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px}.odo b{font-size:52px;line-height:1;font-weight:600;letter-spacing:-.045em}.odo b small{font-size:20px;color:#c5c8cd;font-weight:500;letter-spacing:0;margin-left:5px}.odo .sub{text-align:right;padding-bottom:4px;line-height:1.35}
+.odo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px}.odo b{font-size:42px;line-height:1;white-space:nowrap;font-weight:600;letter-spacing:-.045em}.odo b small{font-size:18px;color:#c5c8cd;font-weight:500;letter-spacing:0;margin-left:5px}.odo .sub{text-align:right;padding-bottom:4px;line-height:1.35}
 .quick{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:22px;margin:-42px 16px 0;position:relative;padding:8px;box-shadow:0 12px 28px -14px #1b1d2038}
 .quick>*{min-height:92px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:15px}
 .quick svg{width:27px;height:27px;color:var(--link)}.quick>:first-child{background:var(--gold);color:#1b1d20}.quick>:first-child svg{color:#1b1d20}
