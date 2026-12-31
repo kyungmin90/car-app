@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소모품</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-tab="parts">
+<main>
+<div class="pad"><h1>소모품</h1><p class="sub" style="margin-top:6px">km와 기간 중 먼저 오는 쪽으로 계산합니다. 주기는 취급설명서의 일반 조건 기준입니다.</p><div id="partlist"></div><a class="link" href="part.html" style="margin-top:8px">소모품 추가</a></div>
+</main>
+<script src="js/calc.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js" data-page="js/parts.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화면 구성</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:light-dark(#e4e6e9,#0e1012);color:light-dark(#17191c,#f1f2f3);font:16px/1.5 "IBM Plex Sans KR",sans-serif;padding:32px clamp(16px,3vw,48px) 64px;word-break:keep-all}
+h1,h2,p{margin:0}h1{font-size:34px}h2{font-size:24px;margin-top:40px}p,span{color:light-dark(#53575d,#a6abb2)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:32px 24px;margin-top:18px}
+figure{margin:0;max-width:390px}figcaption{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;margin-bottom:10px;min-height:52px}figcaption a{font-weight:700;font-size:18px;color:inherit}figcaption span{grid-column:1/-1;font-size:14px}code{font-size:14px}
+iframe{width:100%;height:720px;border:8px solid #17191c;border-radius:30px;background:#fff;display:block}
+</style>
+</head>
+<body>
+<h1>내 차 관리, 화면 구성</h1>
+<p>각 화면은 그 자리에서 눌러볼 수 있습니다. 예시 기록은 <a href="test/seed.html">예시 데이터 넣기</a>에서 채울 수 있고, 정비 주기는 취급설명서의 일반 조건 기준입니다.</p>
+<h2>메뉴 화면</h2><p>아래쪽 메뉴로 오가는 화면 5개</p><div class="g"><figure><figcaption><a href="index.html">홈</a><code>index.html</code><span>빠른 기록, 다가오는 교체·만기, 이번 달 지출</span></figcaption><iframe src="index.html" title="홈 화면"></iframe></figure>
+<figure><figcaption><a href="log.html">기록</a><code>log.html</code><span>주유·정비·지출 전체 목록, 검색</span></figcaption><iframe src="log.html" title="기록 화면"></iframe></figure>
+<figure><figcaption><a href="parts.html">소모품</a><code>parts.html</code><span>교체까지 남은 거리와 날짜</span></figcaption><iframe src="parts.html" title="소모품 화면"></iframe></figure>
+<figure><figcaption><a href="stats.html">통계</a><code>stats.html</code><span>월별·항목별 지출, 연비</span></figcaption><iframe src="stats.html" title="통계 화면"></iframe></figure>
+<figure><figcaption><a href="settings.html">설정</a><code>settings.html</code><span>차 정보, 날짜 일정, 알림, 데이터</span></figcaption><iframe src="settings.html" title="설정 화면"></iframe></figure></div>
+<h2>입력 화면</h2><p>새로 추가할 때와 수정할 때 같은 화면을 씁니다</p><div class="g"><figure><figcaption><a href="fuel.html">주유 기록</a><code>fuel.html</code><span>홈의 주유 버튼, 기록 목록에서 열림</span></figcaption><iframe src="fuel.html" title="주유 기록 화면"></iframe></figure>
+<figure><figcaption><a href="fix.html">정비 기록</a><code>fix.html</code><span>홈의 정비 버튼, 소모품의 교체 기록하기에서 열림</span></figcaption><iframe src="fix.html" title="정비 기록 화면"></iframe></figure>
+<figure><figcaption><a href="expense.html">지출 기록</a><code>expense.html</code><span>홈의 지출 버튼, 기록 목록에서 열림</span></figcaption><iframe src="expense.html" title="지출 기록 화면"></iframe></figure>
+<figure><figcaption><a href="odo.html">주행거리 입력</a><code>odo.html</code><span>홈의 km 입력 버튼에서 열림</span></figcaption><iframe src="odo.html" title="주행거리 입력 화면"></iframe></figure>
+<figure><figcaption><a href="part.html?id=oil">소모품 수정</a><code>part.html</code><span>소모품 목록과 홈의 할 일에서 열림</span></figcaption><iframe src="part.html?id=oil" title="소모품 수정 화면"></iframe></figure>
+<figure><figcaption><a href="event.html?id=ins">일정 수정</a><code>event.html</code><span>설정과 홈의 할 일에서 열림</span></figcaption><iframe src="event.html?id=ins" title="일정 수정 화면"></iframe></figure></div>
+</body>
+</html>

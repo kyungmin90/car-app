@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 차 관리</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-tab="home">
+<main>
+<header class="hero"><div class="row"><div><h1 id="carname"></h1><p class="carline"><span class="plate" id="plate"></span><span class="sub" id="carsub"></span></p></div><a class="kmbtn" href="odo.html">km 입력</a></div><img class="car" src="img/malibu.webp" width="536" height="226" alt="흰색 쉐보레 말리부"><div class="odo" id="odo"></div></header>
+<div class="quick" id="quick"></div>
+<div class="pad"><div class="row"><h2>앞으로 할 일</h2><a class="link" href="parts.html">소모품 전체</a></div><div class="card" id="lane"></div></div>
+<div class="pad"><div class="row"><h2>이번 달 지출</h2><a class="link" href="stats.html">통계 보기</a></div><div class="card in spend"><div><p class="big" id="mtotal"></p><p class="sub" id="mdiff"></p></div><div id="mini" aria-hidden="true"></div></div></div>
+<div class="pad"><div class="row"><h2>최근 기록</h2><a class="link" href="log.html">전체 보기</a></div><div id="recent"></div><p class="sub" id="demo" style="padding:16px 4px 0">화면에 보이는 기록과 일정은 예시입니다.</p></div>
+</main>
+<script src="js/calc.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js" data-page="js/home.js"></script>
+</body>
+</html>

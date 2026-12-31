@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>설정</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-tab="more">
+<main>
+<div class="pad"><h1>설정</h1>
+<div class="set"><h2>내 차</h2><label class="f" for="s-name">차 이름<input id="s-name" maxlength="20"></label><label class="f" for="s-plate">차량번호<input id="s-plate" maxlength="12" autocomplete="off"></label><label class="f" for="s-spec">연식·연료<input id="s-spec" maxlength="40"></label></div>
+<div class="set"><h2>날짜 일정</h2><p class="sub">보험 만기, 정기검사처럼 날짜가 정해진 일입니다.</p><div id="evs"></div><a class="link" href="event.html">일정 추가</a></div>
+<div class="set"><h2>알림</h2><div class="two"><label class="f" for="s-days">며칠 전에<select id="s-days"><option value="7">7일 전</option><option value="14">14일 전</option><option value="30">30일 전</option></select></label><label class="f" for="s-km">몇 km 전에<select id="s-km"><option value="300">300 km 전</option><option value="500">500 km 전</option><option value="1000">1,000 km 전</option></select></label></div><p class="sub" style="margin-top:14px">폰에는 이렇게 표시됩니다. 아직 실제 알림은 오지 않습니다.</p><div id="push"></div></div>
+<div class="set"><h2>데이터</h2><p class="sub">기록은 이 기기에만 저장됩니다. GitHub 백업과 복원은 아직 연결되지 않았습니다.</p><div class="acts"><button class="btn" id="copy">전체 기록 복사</button></div></div></div>
+</main>
+<script src="js/calc.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js" data-page="js/settings.js"></script>
+</body>
+</html>

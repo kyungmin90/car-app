@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기록</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-tab="log">
+<main>
+<div class="pad"><h1>기록</h1><div class="chips" id="filters"></div><input id="q" type="search" placeholder="정비소, 부품, 메모 검색" aria-label="기록 검색" style="margin-top:8px"><div id="loglist"></div></div>
+</main>
+<script src="js/calc.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js" data-page="js/log.js"></script>
+</body>
+</html>
